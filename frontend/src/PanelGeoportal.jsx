@@ -1,6 +1,7 @@
 // Shell del Geoportal de Territorio.
-// Capas y FILTROS viven en dos widgets sobre el mapa (estilo control de Leaflet): al hacer clic
-// cada uno despliega su panel flotante. El visualizador ocupa todo el ancho útil. El panel derecho de métricas (Promoción/Movilización) llega en F4–F5.
+// Capas y FILTROS viven en el panel IZQUIERDO (colapsable; los filtros quedan fijos al pie);
+// el panel DERECHO muestra las métricas de la capa activa. El «Panorama general» sigue siendo un
+// widget sobre el mapa que abre su panel inferior.
 import { useEffect, useMemo, useState, useCallback, useRef } from 'react';
 import GeoportalMapa, { claveDeCapa } from './GeoportalMapa.jsx';
 import ControlesCuestionario from './ControlesCuestionario.jsx';
@@ -100,10 +101,10 @@ export default function PanelGeoportal({ municipioId, ambitoId, usuario, campana
   const [orden, setOrden] = useState(() => CAPAS.map((c) => c.id));
   const [ordenZ, setOrdenZ] = useState(() => CAPAS.map((c) => c.id));
 
-  // Ventanas de los widgets sobre el mapa. Cada una se abre/cierra por separado y es una
-  // VentanaFlotante (movible, redimensionable y expandible).
-  const [capasAbiertas, setCapasAbiertas] = useState(false);
-  const [filtrosAbiertos, setFiltrosAbiertos] = useState(false);
+  // Panel izquierdo de capas (colapsable) y su bloque de filtros (desplegable, fijo al pie).
+  const [panelAbierto, setPanelAbierto] = useState(true);
+  const [filtrosAbiertos, setFiltrosAbiertos] = useState(true);
+  // Widget del «Panorama general» sobre el mapa: abre una VentanaFlotante (movible, redimensionable).
   const [panoramaAbierto, setPanoramaAbierto] = useState(false);
   // Panorama de Inteligencia de campo: «Brigadas» o «Calidad de captura» (esta solo con permiso de
   // editar territorio: superusuario, administrador y coordinador).
@@ -338,102 +339,14 @@ export default function PanelGeoportal({ municipioId, ambitoId, usuario, campana
       {/* KPIs generales (también siguen en el panel derecho de su módulo) */}
       <KpisEncabezado ambito={ambito} seccion={seccionId} fechaBrigadeo={fechaBrigadeo} fechaPromocion={fechaPromocion} />
       <div className="gp-cuerpo">
-        {/* Visualizador */}
-        <div className="gp-visor" ref={visorRef}>
-          <GeoportalMapa
-            ambito={ambito}
-            estadoCapas={estadoCapas}
-            orden={ordenZ}
-            filtros={filtros}
-            onTooltip={alSeleccionar}
-            onMeta={recibirMeta}
-            onConteos={recibirConteos}
-            onCruces={recibirCruces}
-            onResumen={recibirResumen}
-            onFilas={recibirFilas}
-            fechaBrigadeo={fechaBrigadeo}
-            fechaPromocion={fechaPromocion}
-            rangoFecha={rangoBrigadeo}
-          />
-
-          {/* WIDGETS sobre el mapa (estilo control de Leaflet): cada uno abre su ventana. */}
-          <div className="gp-widgets leaflet-bar" role="toolbar" aria-label="Paneles del mapa">
-            <button
-              className={'gp-widget' + (capasAbiertas ? ' on' : '')}
-              data-tip="Capas" aria-label="Capas" aria-expanded={capasAbiertas}
-              onClick={() => setCapasAbiertas((v) => !v)}
-            >
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
-                strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">
-                <polygon points="12 3 3 8 12 13 21 8 12 3" />
-                <polyline points="3 12.5 12 17.5 21 12.5" />
-                <polyline points="3 17 12 22 21 17" />
-              </svg>
-            </button>
-            <button
-              className={'gp-widget' + (filtrosAbiertos ? ' on' : '')}
-              data-tip="Filtros" aria-label="Filtros" aria-expanded={filtrosAbiertos}
-              onClick={() => setFiltrosAbiertos((v) => !v)}
-            >
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
-                strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">
-                <polygon points="3 4 21 4 14 12.5 14 20 10 18 10 12.5 3 4" />
-              </svg>
-            </button>
-            {seccion?.panorama && (
-            <button
-              className={'gp-widget' + (panoramaAbierto ? ' on' : '')}
-              data-tip="Métricas generales" aria-label="Métricas generales" aria-expanded={panoramaAbierto}
-              onClick={() => setPanoramaAbierto((v) => !v)}
-            >
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
-                strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">
-                <line x1="4" y1="20" x2="20" y2="20" />
-                <rect x="5" y="11" width="3.5" height="9" />
-                <rect x="10.25" y="5" width="3.5" height="15" />
-                <rect x="15.5" y="8" width="3.5" height="12" />
-              </svg>
-            </button>
-            )}
-          </div>
-
-          {/* PANORAMA GENERAL (panel inferior): métricas generales en horizontal */}
-          {panoramaAbierto && seccion?.panorama && (
-            <VentanaFlotante
-              id="panorama" titulo="Panorama general" className="gp-vent-pano gp-pano"
-              contenedorRef={visorRef} onCerrar={() => setPanoramaAbierto(false)}
-            >
-              {/* Promoción: avance y cobertura de sus actividades. Inteligencia de campo: brigadas. */}
-              {seccionId === 'promocion' && (
-                <PanelPromocion ambito={ambito} seleccion={null} abierto={true} embebido
-                  fecha={fechaPromocion} onFecha={setFechaPromocion} />
-              )}
-              {seccionId === 'campo' && puedeCalidad && (
-                <div className="gp-pano-tabs gp-pano-tabs-campo" role="tablist">
-                  {[['brigadas', 'Brigadas'], ['calidad', 'Calidad de captura']].map(([id, t]) => (
-                    <button key={id} type="button" role="tab" aria-selected={vistaCampo === id}
-                      className={'gp-pano-tab' + (vistaCampo === id ? ' on' : '')}
-                      onClick={() => setVistaCampo(id)}>{t}</button>
-                  ))}
-                </div>
-              )}
-              {seccionId === 'campo' && (!puedeCalidad || vistaCampo === 'brigadas') && (
-                <PanelBrigadeo ambito={ambito} fecha={fechaBrigadeo} onFecha={cambiarDiaBrigadeo}
-                  filtros={filtros}
-                  capaActiva={estadoCapas['brigadeo_puntos']?.activa}
-                  seleccion={null}
-                  onFotos={(fotos, titulo) => setFotosAbiertas({ fotos, titulo })} />
-              )}
-              {seccionId === 'campo' && puedeCalidad && vistaCampo === 'calidad' && (
-                <CalidadCaptura ambito={ambito} rango={rangoBrigadeo} />
-              )}
-            </VentanaFlotante>
-          )}
-
-          {/* CAPAS */}
-          {capasAbiertas && (
-            <VentanaFlotante id="capas" titulo="Capas" className="gp-vent-capas"
-              contenedorRef={visorRef} onCerrar={() => setCapasAbiertas(false)}>
+        {/* Panel de capas (izq): capas + filtros fijos al pie */}
+        <aside className={`gp-capas ${panelAbierto ? '' : 'gp-capas-col'}`}>
+          <button className="gp-capas-tog" onClick={() => setPanelAbierto((v) => !v)}
+            title={panelAbierto ? 'Colapsar' : 'Expandir'}>
+            {panelAbierto ? '‹ Capas' : '›'}
+          </button>
+          {panelAbierto && (
+            <>
             <div className="gp-capas-scroll">
               {bloquesVisibles.map((g) => {
                 const capas = g.capas
@@ -623,32 +536,107 @@ export default function PanelGeoportal({ municipioId, ambitoId, usuario, campana
                 );
               })}
             </div>
+
+              {/* Filtros: bloque FIJO al pie del panel (no scrollea con las capas). */}
+              <section className="gp-grupo gp-filtros-b gp-filtros-fijos">
+                <h4 className="gp-grupo-h" onClick={() => setFiltrosAbiertos((v) => !v)}>
+                  Filtros {filtrosAbiertos ? '▾' : '▸'}
+                </h4>
+                {filtrosAbiertos && (
+                  <div className="gp-filtros-campos">
+                    {ORDEN_ESCALAS
+                      .filter((e) => (opcionesFiltro.escalas || []).includes(e) && !ESCALAS_EXCLUIDAS.includes(e))
+                      .map((e) => (
+                        <MultiTypeahead
+                          key={e}
+                          etiqueta={ESCALAS_FILTRO[e].etiqueta}
+                          placeholder={ESCALAS_FILTRO[e].ph}
+                          opciones={(opcionesFiltro[e] || []).map(String)}
+                          seleccion={filtros[e] || []}
+                          onCambiar={(sel) => setFiltros((p) => ({ ...p, [e]: sel }))}
+                        />
+                      ))}
+                    {ORDEN_ESCALAS.filter((e) => (opcionesFiltro.escalas || []).includes(e) && !ESCALAS_EXCLUIDAS.includes(e)).length === 0 && (
+                      <div className="gp-leyenda-vacia">Sin filtros disponibles para este ámbito.</div>
+                    )}
+                  </div>
+                )}
+              </section>
+            </>
+          )}
+        </aside>
+
+        {/* Visualizador */}
+        <div className="gp-visor" ref={visorRef}>
+          <GeoportalMapa
+            ambito={ambito}
+            estadoCapas={estadoCapas}
+            orden={ordenZ}
+            filtros={filtros}
+            onTooltip={alSeleccionar}
+            onMeta={recibirMeta}
+            onConteos={recibirConteos}
+            onCruces={recibirCruces}
+            onResumen={recibirResumen}
+            onFilas={recibirFilas}
+            fechaBrigadeo={fechaBrigadeo}
+            fechaPromocion={fechaPromocion}
+            rangoFecha={rangoBrigadeo}
+          />
+
+          {/* WIDGET sobre el mapa (estilo control de Leaflet): abre el Panorama general. */}
+          {seccion?.panorama && (
+          <div className="gp-widgets leaflet-bar" role="toolbar" aria-label="Paneles del mapa">
+            <button
+              className={'gp-widget' + (panoramaAbierto ? ' on' : '')}
+              data-tip="Métricas generales" aria-label="Métricas generales" aria-expanded={panoramaAbierto}
+              onClick={() => setPanoramaAbierto((v) => !v)}
+            >
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+                strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">
+                <line x1="4" y1="20" x2="20" y2="20" />
+                <rect x="5" y="11" width="3.5" height="9" />
+                <rect x="10.25" y="5" width="3.5" height="15" />
+                <rect x="15.5" y="8" width="3.5" height="12" />
+              </svg>
+            </button>
+          </div>
+          )}
+
+          {/* PANORAMA GENERAL (panel inferior): métricas generales en horizontal */}
+          {panoramaAbierto && seccion?.panorama && (
+            <VentanaFlotante
+              id="panorama" titulo="Panorama general" className="gp-vent-pano gp-pano"
+              contenedorRef={visorRef} onCerrar={() => setPanoramaAbierto(false)}
+            >
+              {/* Promoción: avance y cobertura de sus actividades. Inteligencia de campo: brigadas. */}
+              {seccionId === 'promocion' && (
+                <PanelPromocion ambito={ambito} seleccion={null} abierto={true} embebido
+                  fecha={fechaPromocion} onFecha={setFechaPromocion} />
+              )}
+              {seccionId === 'campo' && puedeCalidad && (
+                <div className="gp-pano-tabs gp-pano-tabs-campo" role="tablist">
+                  {[['brigadas', 'Brigadas'], ['calidad', 'Calidad de captura']].map(([id, t]) => (
+                    <button key={id} type="button" role="tab" aria-selected={vistaCampo === id}
+                      className={'gp-pano-tab' + (vistaCampo === id ? ' on' : '')}
+                      onClick={() => setVistaCampo(id)}>{t}</button>
+                  ))}
+                </div>
+              )}
+              {seccionId === 'campo' && (!puedeCalidad || vistaCampo === 'brigadas') && (
+                <PanelBrigadeo ambito={ambito} fecha={fechaBrigadeo} onFecha={cambiarDiaBrigadeo}
+                  filtros={filtros}
+                  capaActiva={estadoCapas['brigadeo_puntos']?.activa}
+                  seleccion={null}
+                  onFotos={(fotos, titulo) => setFotosAbiertas({ fotos, titulo })} />
+              )}
+              {seccionId === 'campo' && puedeCalidad && vistaCampo === 'calidad' && (
+                <CalidadCaptura ambito={ambito} rango={rangoBrigadeo} />
+              )}
             </VentanaFlotante>
           )}
 
-          {/* FILTROS */}
-          {filtrosAbiertos && (
-            <VentanaFlotante id="filtros" titulo="Filtros" className="gp-vent-filtros"
-              contenedorRef={visorRef} onCerrar={() => setFiltrosAbiertos(false)}>
-              <div className="gp-filtros-campos">
-                {ORDEN_ESCALAS
-                  .filter((e) => (opcionesFiltro.escalas || []).includes(e) && !ESCALAS_EXCLUIDAS.includes(e))
-                  .map((e) => (
-                    <MultiTypeahead
-                      key={e}
-                      etiqueta={ESCALAS_FILTRO[e].etiqueta}
-                      placeholder={ESCALAS_FILTRO[e].ph}
-                      opciones={(opcionesFiltro[e] || []).map(String)}
-                      seleccion={filtros[e] || []}
-                      onCambiar={(sel) => setFiltros((p) => ({ ...p, [e]: sel }))}
-                    />
-                  ))}
-                {ORDEN_ESCALAS.filter((e) => (opcionesFiltro.escalas || []).includes(e) && !ESCALAS_EXCLUIDAS.includes(e)).length === 0 && (
-                  <div className="gp-leyenda-vacia">Sin filtros disponibles para este ámbito.</div>
-                )}
-              </div>
-            </VentanaFlotante>
-          )}
+
 
           {/* VENTANA FLOTANTE: tabla de atributos de la capa dominante */}
           {tablaAbierta && (() => {

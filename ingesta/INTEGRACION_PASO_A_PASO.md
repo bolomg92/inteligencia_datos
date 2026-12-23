@@ -62,7 +62,7 @@ Conéctate y clona (o actualiza) el repo:
 ```bash
 ssh root@2.24.194.161
 cd ~
-git clone -b dev https://github.com/edutecgeneral-del/inteligencia_datos.git   # si no lo tienes
+git clone -b dev https://github.com/bolomg92/inteligencia_datos.git   # si no lo tienes (repo privado: pide acceso)
 # o si ya lo tienes:  cd inteligencia_datos && git checkout dev && git pull
 cd inteligencia_datos/ingesta
 ```

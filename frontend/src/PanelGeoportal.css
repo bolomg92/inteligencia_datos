@@ -460,7 +460,7 @@
 /* Capas base (sin encabezado): separadas de las capas propias de la sección */
 .gp-grupo-base { margin-top: 0; padding-bottom: 8px; border-bottom: 1px solid var(--gp-borde); }
 
-/* ── Widgets sobre el mapa (Capas / Filtros), estilo control de Leaflet ── */
+/* ── Widget sobre el mapa (Panorama general), estilo control de Leaflet ── */
 .gp-widgets { position: absolute; z-index: 1100; top: 96px; left: 10px; display: flex;
   flex-direction: column; background: #fff; border: 2px solid rgba(0,0,0,.2);
   border-radius: 4px; background-clip: padding-box; overflow: visible; }
@@ -522,7 +522,7 @@
 .gp-rs-nw { top: -4px; left: -4px; width: 16px; height: 16px; cursor: nwse-resize; }
 .gp-rs-se { bottom: -4px; right: -4px; width: 16px; height: 16px; cursor: nwse-resize; }
 
-/* ── Ventanas flotantes de los widgets (movibles, redimensionables, expandibles) ── */
+/* ── Ventana flotante del widget (movible, redimensionable, expandible) ── */
 .gp-vent { position: absolute; z-index: 1100; display: flex; flex-direction: column;
   background: var(--gp-panel); border: 1px solid var(--gp-borde); border-radius: 10px;
   box-shadow: 0 8px 28px rgba(0,0,0,.18); max-width: 100%; }
@@ -540,11 +540,7 @@
 .gp-vent-exp .gp-vent-h { cursor: default; }
 
 /* posiciones por omisión */
-.gp-vent-capas   { top: 96px; left: 56px;  width: 300px; max-height: calc(100% - 110px); }
-.gp-vent-filtros { top: 96px; left: 372px; width: 300px; max-height: calc(100% - 110px); }
 .gp-vent-pano    { z-index: 1090; left: 56px; right: 10px; bottom: 10px; max-height: 46%; }
-.gp-vent-capas .gp-capas-scroll { overflow: visible; }
-.gp-vent-filtros .gp-filtros-campos { display: flex; flex-direction: column; gap: 10px; padding: 10px 12px 14px; }
 .gp-vent-pano .gp-vent-cuerpo { padding: 10px 12px 12px; }
 
 /* ── Mapa a toda la ventana: el panel ocupa el viewport completo (sin el margen del tablero) ── */

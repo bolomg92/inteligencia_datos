@@ -1,8 +1,8 @@
 # shellcheck shell=bash
 # shellcheck disable=SC2034  # variables que usan los scripts que hacen «source» de este archivo
-# despliegue/config.sh — datos del servidor de producción (srv2200047 · Hostinger).
+# despliegue/config.sh — datos del servidor de producción (agora · srv2273304 · 187.4.220.115).
 # Lo leen desplegar.sh, migrar.sh y los scripts de despliegue/. Sin secretos.
-VPS="root@srv2200047.hstgr.cloud"
+VPS="root@srv2273304.hstgr.cloud"   # agora.vps 187.4.220.115, desde dic 2026; antes srv2200047
 DIR_REMOTO="/opt/inteli-datos"                # proyecto Docker «inteli-datos»
 # Dominio principal: campaña360 (con ñ). En DNS, Caddy y curl va en su forma ASCII (punycode);
 # el navegador lo muestra como campaña360. La versión sin ñ redirige a esta.
